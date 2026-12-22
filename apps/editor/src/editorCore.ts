@@ -70,7 +70,7 @@ import { Pos } from '@t/toastmark';
  *         @param {addImageBlobHook} [options.hooks.addImageBlobHook] - hook for image upload
  *     @param {string} [options.language='en-US'] - language
  *     @param {boolean} [options.useCommandShortcut=true] - whether use keyboard shortcuts to perform commands
- *     @param {boolean} [options.usageStatistics=true] - send hostname to google analytics
+ *     @param {boolean} [options.usageStatistics=false] - send hostname to google analytics of the original authors
  *     @param {Array.<string|toolbarItemsValue>} [options.toolbarItems] - toolbar items.
  *     @param {boolean} [options.hideModeSwitch=false] - hide mode switch tab bar
  *     @param {Array.<function|Array>} [options.plugins] - Array of plugins. A plugin can be either a function or an array in the form of [function, options].
@@ -82,6 +82,7 @@ import { Pos } from '@t/toastmark';
  *     @param {boolean} [options.referenceDefinition=false] - whether use the specification of link reference definition
  *     @param {function} [options.customHTMLSanitizer=null] - custom HTML sanitizer
  *     @param {boolean} [options.previewHighlight=false] - whether highlight preview area
+ *     @param {boolean} [options.disallowDeepHeading=true] - whether disallow deep heading
  *     @param {boolean} [options.frontMatter=false] - whether use the front matter
  *     @param {Array.<object>} [options.widgetRules=[]] - The rules for replacing the text with widget node
  *     @param {string} [options.theme] - The theme to style the editor with. The default is included in toastui-editor.css.
@@ -135,7 +136,7 @@ class ToastUIEditorCore {
         minHeight: '200px',
         language: 'en-US',
         useCommandShortcut: true,
-        usageStatistics: true,
+        usageStatistics: false,
         toolbarItems: [
           ['heading', 'bold', 'italic', 'strike'],
           ['hr', 'quote'],
@@ -151,6 +152,7 @@ class ToastUIEditorCore {
         customMarkdownRenderer: null,
         referenceDefinition: false,
         customHTMLSanitizer: null,
+        disallowDeepHeading: true,
         frontMatter: false,
         widgetRules: [],
         theme: 'light',
@@ -163,6 +165,7 @@ class ToastUIEditorCore {
       customHTMLRenderer,
       extendedAutolinks,
       referenceDefinition,
+      disallowDeepHeading,
       frontMatter,
       customMarkdownRenderer,
       useCommandShortcut,
@@ -204,6 +207,7 @@ class ToastUIEditorCore {
       customHTMLRenderer: deepMergedCopy(toHTMLRenderers, customHTMLRenderer),
       extendedAutolinks,
       referenceDefinition,
+      disallowDeepHeading,
       frontMatter,
       sanitizer: customHTMLSanitizer || sanitizeHTML,
     };
@@ -218,7 +222,7 @@ class ToastUIEditorCore {
       disallowedHtmlBlockTags: ['br', 'img'],
       extendedAutolinks,
       referenceDefinition,
-      disallowDeepHeading: true,
+      disallowDeepHeading,
       frontMatter,
       customParser: markdownParsers,
     });
@@ -255,14 +259,15 @@ class ToastUIEditorCore {
 
     this.setHeight(this.options.height);
 
-    this.setMarkdown(this.options.initialValue, false);
+    // the first content is where undo has to stop, so it does not go into the history
+    this.fillWithMarkdown(this.options.initialValue || '', false, false);
 
     if (this.options.placeholder) {
       this.setPlaceholder(this.options.placeholder);
     }
 
     if (!this.options.initialValue) {
-      this.setHTML(this.initialHTML, false);
+      this.fillWithHTML(this.initialHTML || '', false, false);
     }
 
     this.commandManager = new CommandManager(
@@ -394,8 +399,8 @@ class ToastUIEditorCore {
    * Unbind eventHandler from event type
    * @param {string} type Event type
    */
-  off(type: string) {
-    this.eventEmitter.removeEventHandler(type);
+  off(type: string, handler?: Handler) {
+    this.eventEmitter.removeEventHandler(type, handler);
   }
 
   /**
@@ -452,13 +457,17 @@ class ToastUIEditorCore {
    * @param {boolean} [cursorToEnd=true] - move cursor to contents end
    */
   setMarkdown(markdown = '', cursorToEnd = true) {
-    this.mdEditor.setMarkdown(markdown, cursorToEnd);
+    this.fillWithMarkdown(markdown, cursorToEnd, true);
+  }
+
+  private fillWithMarkdown(markdown: string, cursorToEnd: boolean, addToHistory: boolean) {
+    this.mdEditor.setMarkdown(markdown, cursorToEnd, addToHistory);
 
     if (this.isWysiwygMode()) {
       const mdNode = this.toastMark.getRootNode();
       const wwNode = this.convertor.toWysiwygModel(mdNode);
 
-      this.wwEditor.setModel(wwNode!, cursorToEnd);
+      this.wwEditor.setModel(wwNode!, cursorToEnd, addToHistory);
     }
   }
 
@@ -468,6 +477,10 @@ class ToastUIEditorCore {
    * @param {boolean} [cursorToEnd=true] - move cursor to contents end
    */
   setHTML(html = '', cursorToEnd = true) {
+    this.fillWithHTML(html, cursorToEnd, true);
+  }
+
+  private fillWithHTML(html: string, cursorToEnd: boolean, addToHistory: boolean) {
     const container = document.createElement('div');
 
     // the `br` tag should be replaced with empty block to separate between blocks
@@ -475,9 +488,9 @@ class ToastUIEditorCore {
     const wwNode = DOMParser.fromSchema(this.wwEditor.schema).parse(container);
 
     if (this.isMarkdownMode()) {
-      this.mdEditor.setMarkdown(this.convertor.toMarkdownText(wwNode), cursorToEnd);
+      this.mdEditor.setMarkdown(this.convertor.toMarkdownText(wwNode), cursorToEnd, addToHistory);
     } else {
-      this.wwEditor.setModel(wwNode, cursorToEnd);
+      this.wwEditor.setModel(wwNode, cursorToEnd, addToHistory);
     }
   }
 
@@ -712,11 +725,16 @@ class ToastUIEditorCore {
       const mdNode = this.toastMark.getRootNode();
       const wwNode = this.convertor.toWysiwygModel(mdNode);
 
-      this.wwEditor.setModel(wwNode!);
+      // an empty editor that is opened for the first time must not come back with undo
+      this.wwEditor.setModel(wwNode!, false, !!this.wwEditor.getModel().textContent);
     } else {
       const wwNode = this.wwEditor.getModel();
 
-      this.mdEditor.setMarkdown(this.convertor.toMarkdownText(wwNode), !withoutFocus);
+      this.mdEditor.setMarkdown(
+        this.convertor.toMarkdownText(wwNode),
+        !withoutFocus,
+        !!this.mdEditor.getMarkdown()
+      );
     }
 
     this.eventEmitter.emit('removePopupWidget');

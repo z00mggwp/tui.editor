@@ -99,7 +99,7 @@ export class Viewer {
 
   on(type: string, handler: Handler): void;
 
-  off(type: string): void;
+  off(type: string, handler?: Handler): void;
 
   destroy(): void;
 
@@ -182,6 +182,7 @@ export interface EditorOptions {
   referenceDefinition?: boolean;
   customHTMLSanitizer?: Sanitizer;
   previewHighlight?: boolean;
+  disallowDeepHeading?: boolean;
   frontMatter?: boolean;
   widgetRules?: WidgetRule[];
   theme?: string;
@@ -212,7 +213,7 @@ export class EditorCore {
 
   on(type: string, handler: Handler): void;
 
-  off(type: string): void;
+  off(type: string, handler?: Handler): void;
 
   addHook(type: string, handler: Handler): void;
 

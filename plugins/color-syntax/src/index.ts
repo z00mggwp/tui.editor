@@ -76,7 +76,7 @@ export default function colorSyntaxPlugin(
   context: PluginContext,
   options: PluginOptions = {}
 ): PluginInfo {
-  const { eventEmitter, i18n, usageStatistics = true, pmState } = context;
+  const { eventEmitter, i18n, usageStatistics = false, pmState } = context;
   const { preset } = options;
   const container = document.createElement('div');
   const colorPickerOption: ColorPickerOption = { container, usageStatistics };

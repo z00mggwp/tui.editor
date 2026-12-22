@@ -193,6 +193,12 @@ module.exports = (env) => {
         ],
         externals: [
           {
+            // not bundled, so its security updates arrive without a new editor
+            dompurify: {
+              commonjs: 'dompurify',
+              commonjs2: 'dompurify',
+              amd: 'dompurify',
+            },
             'prosemirror-commands': {
               commonjs: 'prosemirror-commands',
               commonjs2: 'prosemirror-commands',

@@ -362,7 +362,7 @@ function clearTimer() {
  * @param {number|string} [options.height='auto'] - default height
  */
 export default function chartPlugin(
-  { usageStatistics = true }: PluginContext,
+  { usageStatistics = false }: PluginContext,
   options: PluginOptions
 ): PluginInfo {
   return {

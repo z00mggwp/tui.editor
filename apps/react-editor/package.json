@@ -1,6 +1,6 @@
 {
   "name": "@toast-ui/react-editor",
-  "version": "3.2.4",
+  "version": "3.3.0",
   "description": "TOAST UI Editor for React",
   "files": [
     "dist",
@@ -27,7 +27,7 @@
   "license": "MIT",
   "browserslist": "last 2 versions, ie 11",
   "peerDependencies": {
-    "react": "^17.0.1"
+    "react": "^17.0.1 || ^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
     "@types/react": "^17.0.3",
@@ -35,6 +35,6 @@
     "react-dom": "^17.0.1"
   },
   "dependencies": {
-    "@toast-ui/editor": "^3.2.3"
+    "@toast-ui/editor": "^3.3.0"
   }
 }

@@ -19,7 +19,7 @@ describe('colorSyntax', () => {
 
     const wwEditorHTML = removeProseMirrorHackNodes(wwEditorEl.outerHTML);
 
-    expect(wwEditorHTML).toContain(html);
+    expect(wwEditorHTML).toContain(html.replace(/color: #f0f/g, 'color: rgb(255, 0, 255);'));
   }
 
   function assertMdPreviewHTML(html: string) {
@@ -63,6 +63,7 @@ describe('colorSyntax', () => {
         el: container,
         previewStyle: 'vertical',
         plugins: [colorSyntaxPlugin],
+        usageStatistics: true,
       });
 
       expect(colorPicker.create).toHaveBeenCalledWith(

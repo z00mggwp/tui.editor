@@ -15,32 +15,47 @@ export default class extends React.Component<EditorProps> {
     return this.editorInst;
   }
 
-  getBindingEventNames() {
-    return Object.keys(this.props)
+  boundEventNames = new Set<string>();
+
+  getBindingEventNames(props: EditorProps) {
+    return Object.keys(props)
       .filter((key) => /^on[A-Z][a-zA-Z]+/.test(key))
-      .filter((key) => this.props[key as EventNames]);
+      .filter((key) => props[key as EventNames]);
+  }
+
+  // Calls the handler of the latest props, so it is bound once and never has to be removed.
+  // Removing by event name would also remove the handlers the editor needs itself.
+  createHandler(key: string) {
+    this.boundEventNames.add(key);
+
+    return (...args: any[]) => {
+      const handler = this.props[key as EventNames] as ((...params: any[]) => any) | undefined;
+
+      return handler ? handler(...args) : undefined; // eslint-disable-line no-undefined
+    };
+  }
+
+  getEventName(key: string) {
+    return (key[2].toLowerCase() + key.slice(3)) as keyof EventMap;
   }
 
   bindEventHandlers(props: EditorProps) {
-    this.getBindingEventNames().forEach((key) => {
-      const eventName = key[2].toLowerCase() + key.slice(3);
-
-      this.editorInst.off(eventName);
-      this.editorInst.on(eventName, props[key as EventNames]!);
-    });
+    this.getBindingEventNames(props)
+      .filter((key) => !this.boundEventNames.has(key))
+      .forEach((key) => {
+        this.editorInst.on(this.getEventName(key), this.createHandler(key));
+      });
   }
 
   getInitEvents() {
-    return this.getBindingEventNames().reduce(
-      (acc: Record<string, EventMap[keyof EventMap]>, key) => {
-        const eventName = (key[2].toLowerCase() + key.slice(3)) as keyof EventMap;
+    const events: Record<string, EventMap[keyof EventMap]> = {};
 
-        acc[eventName] = this.props[key as EventNames];
+    this.boundEventNames.clear();
+    this.getBindingEventNames(this.props).forEach((key) => {
+      events[this.getEventName(key)] = this.createHandler(key);
+    });
 
-        return acc;
-      },
-      {}
-    );
+    return events;
   }
 
   componentDidMount() {
@@ -66,6 +81,12 @@ export default class extends React.Component<EditorProps> {
     this.bindEventHandlers(nextProps);
 
     return false;
+  }
+
+  // React 18 mounts twice in strict mode, and without this there would be two editors
+  componentWillUnmount() {
+    this.editorInst.destroy();
+    this.rootEl.current!.innerHTML = '';
   }
 
   render() {

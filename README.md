@@ -1,8 +1,15 @@
 # ![TOAST UI Editor](https://uicdn.toast.com/toastui/img/tui-editor-bi.png)
 
-> **⚠️ This project is no longer maintained.**
+> This is a continued fork of [nhn/tui.editor](https://github.com/nhn/tui.editor), which was archived. It is not made by NHN Cloud.
 >
-> TOAST UI Editor is deprecated, and this repository is archived. No new features or bug fixes will be released.
+> It works with React 18 and 19, has a current HTML sanitizer, sends no statistics, and includes fixes that were waiting in the original. [What changed](docs/release-notes.md)
+>
+> It is not on npm. Install the files of the [latest release](https://github.com/z00mggwp/tui.editor/releases/latest); the package names stay the same, so your imports do too:
+>
+> ```sh
+> npm install https://github.com/z00mggwp/tui.editor/releases/download/v3.3.0/toast-ui-editor-3.3.0.tgz
+> npm install https://github.com/z00mggwp/tui.editor/releases/download/v3.3.0/toast-ui-react-editor-3.3.0.tgz
+> ```
 
 > GFM  Markdown and WYSIWYG Editor - Productive and Extensible
 

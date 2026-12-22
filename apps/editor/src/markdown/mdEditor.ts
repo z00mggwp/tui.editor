@@ -337,14 +337,16 @@ export default class MdEditor extends EditorBase {
     return getEditorToMdPos(this.view.state.tr.doc, from, to);
   }
 
-  setMarkdown(markdown: string, cursorToEnd = true) {
+  setMarkdown(markdown: string, cursorToEnd = true, addToHistory = true) {
     const lineTexts = markdown.split(reLineEnding);
     const { tr, doc, schema } = this.view.state;
     const nodes = lineTexts.map((lineText) =>
       createParagraph(schema, createNodesWithWidget(lineText, schema))
     );
 
-    this.view.dispatch(tr.replaceWith(0, doc.content.size, nodes));
+    this.view.dispatch(
+      tr.replaceWith(0, doc.content.size, nodes).setMeta('addToHistory', addToHistory)
+    );
 
     if (cursorToEnd) {
       this.moveCursorToEnd(true);

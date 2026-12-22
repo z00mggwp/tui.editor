@@ -749,11 +749,64 @@ describe('editor', () => {
       });
     });
 
+    describe('undo', () => {
+      it('should stop at the initial value in markdown', () => {
+        createEditor({ el: container, initialValue: 'first' });
+
+        editor.exec('undo');
+        expect(editor.getMarkdown()).toBe('first');
+
+        editor.setMarkdown('second');
+        editor.exec('undo');
+        editor.exec('undo');
+        expect(editor.getMarkdown()).toBe('first');
+      });
+
+      it('should stop at the initial value in wysiwyg', () => {
+        createEditor({ el: container, initialValue: 'first', initialEditType: 'wysiwyg' });
+
+        editor.exec('undo');
+        expect(editor.getMarkdown()).toBe('first');
+      });
+
+      it('should not empty the editor after the mode is changed', () => {
+        createEditor({ el: container, initialValue: 'first' });
+
+        editor.changeMode('wysiwyg');
+        editor.exec('undo');
+        expect(editor.getMarkdown()).toBe('first');
+      });
+    });
+
+    describe('off()', () => {
+      it('should remove only the given handler', () => {
+        createEditor({ el: container });
+        const removed = jest.fn();
+        const kept = jest.fn();
+
+        editor.on('change', removed);
+        editor.on('change', kept);
+        editor.off('change', removed);
+        editor.setMarkdown('text');
+
+        expect(removed).not.toHaveBeenCalled();
+        expect(kept).toHaveBeenCalled();
+      });
+    });
+
     describe('usageStatistics', () => {
-      it('should send request hostname in payload by default', () => {
+      it('should not send the hostname by default', () => {
         spyOn(commonUtil, 'sendHostName');
 
         createEditor({ el: container });
+
+        expect(commonUtil.sendHostName).not.toHaveBeenCalled();
+      });
+
+      it('should send the hostname if the option is set to true', () => {
+        spyOn(commonUtil, 'sendHostName');
+
+        createEditor({ el: container, usageStatistics: true });
 
         expect(commonUtil.sendHostName).toHaveBeenCalled();
       });
@@ -810,6 +863,25 @@ describe('editor', () => {
         expect(getPreviewHTML()).toBe(result);
       });
 
+      it('should allow the nested seTextHeading in list', () => {
+        createEditor({
+          el: container,
+          initialValue: '- item1\n\t-',
+          previewHighlight: false,
+          disallowDeepHeading: false,
+        });
+
+        const result = oneLineTrim`
+          <ul>
+            <li>
+              <h2>item1</h2>
+            </li>
+          </ul>
+        `;
+
+        expect(getPreviewHTML()).toBe(result);
+      });
+
       it('should disallow the nested atxHeading in list', () => {
         createEditor({
           el: container,
@@ -821,6 +893,25 @@ describe('editor', () => {
           <ul>
             <li>
               <p># item1</p>
+            </li>
+          </ul>
+        `;
+
+        expect(getPreviewHTML()).toBe(result);
+      });
+
+      it('should allow the nested atxHeading in list', () => {
+        createEditor({
+          el: container,
+          initialValue: '- # item1',
+          previewHighlight: false,
+          disallowDeepHeading: false,
+        });
+
+        const result = oneLineTrim`
+          <ul>
+            <li>
+              <h1>item1</h1>
             </li>
           </ul>
         `;
@@ -845,6 +936,23 @@ describe('editor', () => {
         expect(getPreviewHTML()).toBe(result);
       });
 
+      it('should allow the nested seTextHeading in blockquote', () => {
+        createEditor({
+          el: container,
+          initialValue: '> item1\n> -',
+          previewHighlight: false,
+          disallowDeepHeading: false,
+        });
+
+        const result = oneLineTrim`
+          <blockquote>
+            <h2>item1</h2>
+          </blockquote>
+        `;
+
+        expect(getPreviewHTML()).toBe(result);
+      });
+
       it('should disallow the nested atxHeading in blockquote', () => {
         createEditor({
           el: container,
@@ -855,6 +963,23 @@ describe('editor', () => {
         const result = oneLineTrim`
           <blockquote>
             <p># item1</p>
+          </blockquote>
+        `;
+
+        expect(getPreviewHTML()).toBe(result);
+      });
+
+      it('should allow the nested atxHeading in blockquote', () => {
+        createEditor({
+          el: container,
+          initialValue: '> # item1',
+          previewHighlight: false,
+          disallowDeepHeading: false,
+        });
+
+        const result = oneLineTrim`
+          <blockquote>
+            <h1>item1</h1>
           </blockquote>
         `;
 
@@ -941,7 +1066,7 @@ describe('editor', () => {
           },
         });
 
-        expect(getPreviewHTML()).toBe('<p><a target="_blank" href="nhn.com">Hello</a></p>');
+        expect(getPreviewHTML()).toBe('<p><a href="nhn.com" target="_blank">Hello</a></p>');
       });
 
       it('should render html block node regardless of the sanitizer', () => {
@@ -955,7 +1080,7 @@ describe('editor', () => {
         });
 
         const result = oneLineTrim`
-          <iframe src="https://www.youtube.com/embed/XyenY12fzAk" height="315" width="420"></iframe>
+          <iframe width="420" height="315" src="https://www.youtube.com/embed/XyenY12fzAk"></iframe>
           <p>test</p>
         `;
 

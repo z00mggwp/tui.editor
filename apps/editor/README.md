@@ -14,20 +14,9 @@
 - [Usage](#-usage)
 - [Tutorials](#-tutorials)
 
-## Collect Statistics on the Use of Open Source
+## Statistics
 
-TOAST UI products apply Google Analytics (GA) to collect statistics on the use of open source, in order to identify how widely TOAST UI Editor is used throughout the world. It also serves as important index to determine the future course of projects. `location.hostname` (e.g. ui.toast.com) is to be collected and the sole purpose is nothing but to measure statistics on the usage.
-
-To disable GA, use the following `usageStatistics` option when creating the instance.
-
-```js
-const options = {
-  // ...
-  usageStatistics: false
-};
-
-const editor = new Editor(options);
-```
+This fork does not send anything by default. The original sent the hostname of your site to Google Analytics; set `usageStatistics` to `true` if you want that back.
 
 ## 📙 Documents
 
@@ -169,7 +158,7 @@ editor.getMarkdown();
 - `initialEditType`: Initial type to show `markdown` | `wysiwyg`
 - `initialValue`: Initial value. Set Markdown string
 - `previewStyle`: Preview style of Markdown mode `tab` | `vertical`
-- `usageStatistics`: Let us know the _hostname_. We want to learn from you how you are using the Editor. You are free to disable it. `true` | `false`
+- `usageStatistics`: Sends the _hostname_ to the original authors. `true` | `false` (default)
 
 Find out more options [here](https://nhn.github.io/tui.editor/latest/ToastUIEditor).
 

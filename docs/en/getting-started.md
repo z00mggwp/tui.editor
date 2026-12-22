@@ -158,7 +158,7 @@ The basic options available are:
 - `initialEditType`: Initial type to show `markdown` | `wysiwyg`
 - `initialValue`: Initial value. Set Markdown string
 - `previewStyle`: Preview style of Markdown mode `tab` | `vertical`
-- `usageStatistics`: Let us know the _hostname_. We want to learn from you how you are using the editor. You are free to disable it. `true` | `false`
+- `usageStatistics`: Sends the _hostname_ to the original authors. `true` | `false` (default)
 
 Find out more options [here](https://nhn.github.io/tui.editor/latest/ToastUIEditor).
 

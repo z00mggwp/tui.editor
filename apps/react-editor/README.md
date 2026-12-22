@@ -14,16 +14,9 @@
 - [Install](#-install)
 - [Usage](#-usage)
 
-## Collect Statistics on the Use of Open Source
+## Statistics
 
-React Wrapper of TOAST UI Editor applies Google Analytics (GA) to collect statistics on the use of open source, in order to identify how widely TOAST UI Editor is used throughout the world. It also serves as important index to determine the future course of projects. location.hostname (e.g. ui.toast.com) is to be collected and the sole purpose is nothing but to measure statistics on the usage. To disable GA, use the `usageStatistics` props like the example below.
-
-```js
-<Editor
-  ...
-  usageStatistics={false}
-/>
-```
+This fork does not send anything by default. The original sent the hostname of your site to Google Analytics; set `usageStatistics` to `true` if you want that back.
 
 ## 💾 Install
 

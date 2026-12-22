@@ -568,6 +568,14 @@ describe('wysiwyg commands', () => {
       expect(wwe.getHTML()).toBe(expected);
     });
 
+    it('should replace the selected text when another text is given', () => {
+      cmd.exec('addLink', { linkUrl: '#', linkText: 'foo bar' });
+      wwe.setSelection(5, 8);
+      cmd.exec('addLink', { linkUrl: 'http://test.com', linkText: 'new' });
+
+      expect(wwe.getHTML()).toBe('<p><a href="#">foo </a><a href="http://test.com">new</a></p>');
+    });
+
     it('should not decode url which is already encoded', () => {
       cmd.exec('addLink', {
         linkUrl: 'https://firebasestorage.googleapis.com/links%2Fimage.png?alt=media',

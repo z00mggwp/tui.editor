@@ -1,0 +1,77 @@
+name: CI
+on:
+  push:
+    branches: [master, work]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [toastmark, editor, plugins, types, lint]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+      - run: npm run build toastmark
+      - if: matrix.task == 'toastmark'
+        run: npx jest libs/toastmark
+      - if: matrix.task == 'editor'
+        run: npx jest apps/editor
+      - if: matrix.task == 'plugins'
+        run: |
+          npm run build editor
+          npx jest plugins
+      - if: matrix.task == 'types'
+        run: |
+          npm run build editor
+          npm run test:types:all
+      - if: matrix.task == 'lint'
+        run: npm run lint:all
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+      - run: |
+          for p in toastmark editor react vue chart color code table uml; do npm run build $p; done
+          mkdir packed
+          for p in editor react-editor vue-editor; do npm pack ./apps/$p --ignore-scripts --pack-destination packed; done
+          for p in plugins/*/; do npm pack ./$p --ignore-scripts --pack-destination packed; done
+          ls -l packed
+      - name: The packages work with React 17, 18 and 19
+        run: bash scripts/react-check.sh "$PWD/packed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            packed
+            package-lock.json
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/packed/*.tgz --title "$GITHUB_REF_NAME" --notes-file docs/release-notes.md

@@ -30,7 +30,7 @@ export default {
       this.editor.changePreviewStyle(newValue);
     },
     height(newValue) {
-      this.editor.height(newValue);
+      this.editor.setHeight(newValue);
     },
   },
   mounted() {
