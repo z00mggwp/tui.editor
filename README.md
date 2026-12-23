@@ -1,3 +1,5 @@
+> **Note:** This fork is no longer actively maintained. The code and releases stay available.
+
 # ![TOAST UI Editor](https://uicdn.toast.com/toastui/img/tui-editor-bi.png)
 
 > This is a continued fork of [nhn/tui.editor](https://github.com/nhn/tui.editor), which was archived. It is not made by NHN Cloud.
